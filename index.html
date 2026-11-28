@@ -2435,7 +2435,9 @@ document.getElementById("toggleAccountPassword").addEventListener("click", funct
 
 <section id="adminDashboard" hidden>
   <h2>VENTORA Admin Dashboard</h2>
-
+<button type="button" id="adminBackToHomeButton">
+  ← Back to VENTORA
+</button>
   <div id="admin-cv-list">
     <h3>Submitted CVs</h3>
     <p>Loading submitted CVs...</p>
@@ -2482,7 +2484,7 @@ document.getElementById("toggleAccountPassword").addEventListener("click", funct
   </div>
 </section>
 
-<footer style="background:#241044;color:white;padding:25px;text-align:center;margin-top:30px;">
+<footer id="ventoraFooter" style="background:#241044;color:white;padding:25px;text-align:center;margin-top:30px;">
   <h3>VENTORA</h3>
   <p>One Platform. More Opportunities.</p>
   <p>
@@ -3105,6 +3107,14 @@ document.getElementById("profileBackButton").addEventListener("click", function(
   document.getElementById("profileDashboardBackdrop").hidden = true;
   window.scrollTo(0, 0);
 });
+  document.getElementById("adminBackToHomeButton").addEventListener("click", function() {
+  document.getElementById("adminDashboard").hidden = true;
+  document.getElementById("homePageContent").hidden = false;
+  document.getElementById("ventoraFooter").hidden = false;
+  document.getElementById("privacy-policy").hidden = false;
+  document.getElementById("terms-of-use").hidden = false;
+  window.scrollTo(0, 0);
+});
  document.getElementById("adminDashboardNavigationButton").addEventListener("click", async function() {
   const { data: { user } } = await ventoraSupabase.auth.getUser();
 
@@ -3124,7 +3134,9 @@ document.getElementById("profileBackButton").addEventListener("click", function(
   document.getElementById("homePageContent").hidden = true;
 document.getElementById("userProfileDashboard").hidden = true;
 document.getElementById("profileDashboardBackdrop").hidden = true;
-
+document.getElementById("ventoraFooter").hidden = true;
+document.getElementById("privacy-policy").hidden = true;
+document.getElementById("terms-of-use").hidden = true;
 const adminDashboard = document.getElementById("adminDashboard");
 adminDashboard.hidden = false;
 adminDashboard.scrollIntoView({ behavior: "smooth", block: "start" });
