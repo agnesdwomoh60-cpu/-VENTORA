@@ -1235,7 +1235,10 @@ document.addEventListener("DOMContentLoaded", function () {
         style="width:100%;padding:14px;margin:7px 0;border-radius:7px;font-size:15px;font-weight:bold;">
         Sign In
       </button>
-
+<button type="button" id="forgotPasswordButton"
+  style="display:block;margin:0 auto 15px;background:none;border:none;color:#245b42;text-decoration:underline;cursor:pointer;">
+  Forgot Password?
+</button>
       <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:#888;">
         <span style="flex:1;border-top:1px solid #ddd;"></span>
         <span style="font-size:13px;">OR</span>
@@ -2048,7 +2051,23 @@ if (employerRecord && employerRecord.length > 0) {
     
   
 });
+document.getElementById("forgotPasswordButton").addEventListener("click", async function() {
+  const email = document.getElementById("accountEmail").value.trim();
+  const result = document.getElementById("accountResult");
 
+  if (!email) {
+    result.textContent = "Enter your email address first.";
+    return;
+  }
+
+  const { error } = await ventoraSupabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  result.textContent = error
+    ? "Password reset request failed: " + error.message
+    : "Password reset instructions have been sent to your email. Please check your inbox.";
+});
   async function loadSavedBusinesses() {
   const list = document.getElementById("savedBusinessListings");
 
