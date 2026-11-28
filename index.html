@@ -2237,6 +2237,10 @@ document.getElementById("toggleAccountPassword").addEventListener("click", funct
     &times;
   </button>
   <div class="profile-dashboard-banner">
+    <button type="button" id="profileBackButton"
+  style="background:none;border:none;cursor:pointer;font-size:16px;padding:8px 0;">
+  ← Back to VENTORA
+</button>
     <h2>My VENTORA Profile</h2>
     <p>Manage your account and your VENTORA activities.</p>
   </div>
@@ -2250,7 +2254,9 @@ document.getElementById("toggleAccountPassword").addEventListener("click", funct
       <a href="#myBusinessSubmissions">My Business Listings</a>
       <a href="#myJobSubmissions">My Job Profiles &amp; CVs</a>
       <a href="#myFashionSubmissions">My African Fashion Listings</a>
-
+<button type="button" id="adminDashboardNavigationButton" hidden>
+  Admin Dashboard
+</button>
       <button type="button" id="subscriptionPromotionsButton">
   Subscription / Promotions
 </button>
@@ -2831,7 +2837,18 @@ async function loadUserProfile(user) {
 
   if (!dashboard || !user) return;
 
-  dashboard.hidden = false;
+  dashboard.hidden = true;
+    const adminButton = document.getElementById("adminDashboardNavigationButton");
+
+  const { data: adminRecord, error: adminError } = await ventoraSupabase
+    .from("ventora_admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (adminButton) {
+    adminButton.hidden = !!adminError || !adminRecord;
+  }
 loadMyBusinessSubmissions(user);
   loadMyJobSubmissions(user);
 loadMyFashionSubmissions(user);
@@ -3082,7 +3099,41 @@ document.getElementById("closeProfileDashboardButton").addEventListener("click",
   document.getElementById("userProfileDashboard").hidden = true;
   document.getElementById("profileDashboardBackdrop").hidden = true;
 });
+document.getElementById("profileBackButton").addEventListener("click", function() {
+  document.getElementById("homePageContent").hidden = false;
+  document.getElementById("userProfileDashboard").hidden = true;
+  document.getElementById("profileDashboardBackdrop").hidden = true;
+  window.scrollTo(0, 0);
+});
+ document.getElementById("adminDashboardNavigationButton").addEventListener("click", async function() {
+  const { data: { user } } = await ventoraSupabase.auth.getUser();
 
+  if (!user) return;
+
+  const { data: adminRecord, error } = await ventoraSupabase
+    .from("ventora_admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error || !adminRecord) {
+    alert("Administrator access is required.");
+    return;
+  }
+
+  document.getElementById("userProfileDashboard").hidden = true;
+  document.getElementById("profileDashboardBackdrop").hidden = true;
+  document.getElementById("adminDashboard").hidden = false;
+
+  loadAdminBusinessListings();
+  loadAdminCVs();
+  loadAdminEmployers();
+  loadAdminFashionProducts();
+  loadAdminWebsiteAds();
+  loadAdminJobAdvertisements();
+
+  window.scrollTo(0, 0);
+}); 
 document.getElementById("settingsNavigationButton").addEventListener("click", function() {
   document.getElementById("accountInformation").hidden = true;
   document.getElementById("mySubmissionsSection").hidden = true;
