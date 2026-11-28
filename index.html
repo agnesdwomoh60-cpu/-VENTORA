@@ -3121,9 +3121,15 @@ document.getElementById("profileBackButton").addEventListener("click", function(
     return;
   }
 
-  document.getElementById("userProfileDashboard").hidden = true;
-  document.getElementById("profileDashboardBackdrop").hidden = true;
-  document.getElementById("adminDashboard").hidden = false;
+  document.getElementById("homePageContent").hidden = true;
+document.getElementById("userProfileDashboard").hidden = true;
+document.getElementById("profileDashboardBackdrop").hidden = true;
+
+const adminDashboard = document.getElementById("adminDashboard");
+adminDashboard.hidden = false;
+adminDashboard.scrollIntoView({ behavior: "smooth", block: "start" });
+  
+  
 
   loadAdminBusinessListings();
   loadAdminCVs();
@@ -3132,7 +3138,7 @@ document.getElementById("profileBackButton").addEventListener("click", function(
   loadAdminWebsiteAds();
   loadAdminJobAdvertisements();
 
-  window.scrollTo(0, 0);
+  
 }); 
 document.getElementById("settingsNavigationButton").addEventListener("click", function() {
   document.getElementById("accountInformation").hidden = true;
