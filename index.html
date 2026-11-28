@@ -1271,7 +1271,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
   </div>
 </section>
+<section id="resetPasswordSection" hidden
+  style="position:fixed;inset:0;z-index:99999;background:white;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:25px;box-sizing:border-box;">
 
+  <h2 style="color:#245b42;">Reset Your Password</h2>
+
+  <p>Enter your new password below.</p>
+
+  <label for="newPassword">New Password</label>
+  <input type="password" id="newPassword"
+    placeholder="Enter new password"
+    style="width:100%;max-width:350px;padding:14px;margin:10px 0 20px;box-sizing:border-box;">
+
+  <label for="confirmNewPassword">Confirm New Password</label>
+  <input type="password" id="confirmNewPassword"
+    placeholder="Confirm new password"
+    style="width:100%;max-width:350px;padding:14px;margin:10px 0 20px;box-sizing:border-box;">
+
+  <button type="button" id="updatePasswordButton"
+    style="padding:14px 25px;background:#245b42;color:white;border:none;border-radius:7px;cursor:pointer;">
+    Update Password
+  </button>
+
+  <p id="resetPasswordResult"></p>
+
+</section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1373,9 +1397,17 @@ document.getElementById("accountSection").hidden = !!session;
   checkLoginSession();
 
   ventoraSupabase.auth.onAuthStateChange((event, session) => {
-    signOutButton.hidden = !session;
-    document.getElementById("accountSection").hidden = !!session;
-  });
+  signOutButton.hidden = !session;
+  document.getElementById("accountSection").hidden = !!session;
+
+  if (event === "PASSWORD_RECOVERY") {
+    document.getElementById("accountSection").hidden = true;
+    document.getElementById("resetPasswordSection").hidden = false;
+  }
+});
+    
+    
+  
 });  
 document.getElementById("registerAccount").addEventListener("click", async function () {
   const email = document.getElementById("accountEmail").value.trim();
@@ -2067,6 +2099,42 @@ document.getElementById("forgotPasswordButton").addEventListener("click", async 
   result.textContent = error
     ? "Password reset request failed: " + error.message
     : "Password reset instructions have been sent to your email. Please check your inbox.";
+});
+  document.getElementById("updatePasswordButton").addEventListener("click", async function() {
+  const newPassword = document.getElementById("newPassword").value;
+  const confirmPassword = document.getElementById("confirmNewPassword").value;
+  const result = document.getElementById("resetPasswordResult");
+
+  if (!newPassword || !confirmPassword) {
+    result.textContent = "Please enter and confirm your new password.";
+    return;
+  }
+
+  if (newPassword.length < 6) {
+    result.textContent = "Your password must be at least 6 characters.";
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    result.textContent = "The passwords do not match.";
+    return;
+  }
+
+  const { error } = await ventoraSupabase.auth.updateUser({
+    password: newPassword
+  });
+
+  if (error) {
+    result.textContent = "Password update failed: " + error.message;
+    return;
+  }
+
+  result.textContent = "Your password has been updated successfully.";
+  document.getElementById("newPassword").value = "";
+  document.getElementById("confirmNewPassword").value = "";
+
+  document.getElementById("resetPasswordSection").hidden = true;
+  document.getElementById("accountSection").hidden = false;
 });
   async function loadSavedBusinesses() {
   const list = document.getElementById("savedBusinessListings");
