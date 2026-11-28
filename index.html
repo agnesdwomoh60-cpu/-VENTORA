@@ -1279,14 +1279,24 @@ document.addEventListener("DOMContentLoaded", function () {
   <p>Enter your new password below.</p>
 
   <label for="newPassword">New Password</label>
-  <input type="password" id="newPassword"
-    placeholder="Enter new password"
-    style="width:100%;max-width:350px;padding:14px;margin:10px 0 20px;box-sizing:border-box;">
+  <div style="display:flex;align-items:center;width:100%;max-width:350px;margin:10px 0 20px;">
+    <input type="password" id="newPassword"
+      placeholder="Enter new password"
+      style="flex:1;min-width:0;padding:14px;box-sizing:border-box;">
+    <button type="button"
+      onclick="const field=document.getElementById('newPassword');field.type=field.type==='password'?'text':'password';"
+      style="padding:12px;background:white;border:1px solid #ccc;cursor:pointer;">👁</button>
+  </div>
 
   <label for="confirmNewPassword">Confirm New Password</label>
-  <input type="password" id="confirmNewPassword"
-    placeholder="Confirm new password"
-    style="width:100%;max-width:350px;padding:14px;margin:10px 0 20px;box-sizing:border-box;">
+  <div style="display:flex;align-items:center;width:100%;max-width:350px;margin:10px 0 20px;">
+    <input type="password" id="confirmNewPassword"
+      placeholder="Confirm new password"
+      style="flex:1;min-width:0;padding:14px;box-sizing:border-box;">
+    <button type="button"
+      onclick="const field=document.getElementById('confirmNewPassword');field.type=field.type==='password'?'text':'password';"
+      style="padding:12px;background:white;border:1px solid #ccc;cursor:pointer;">👁</button>
+  </div>
 
   <button type="button" id="updatePasswordButton"
     style="padding:14px 25px;background:#245b42;color:white;border:none;border-radius:7px;cursor:pointer;">
