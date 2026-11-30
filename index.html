@@ -1316,41 +1316,46 @@ const ventoraSupabase = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-const websiteAdForm = document.getElementById("websiteAdForm");
+document.addEventListener("DOMContentLoaded", function() {
+  const websiteAdForm = document.getElementById("websiteAdForm");
 
-if (websiteAdForm) {
-  websiteAdForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
+  if (websiteAdForm) {
+    websiteAdForm.addEventListener("submit", async function(event) {
+      event.preventDefault();
 
-    const result = document.getElementById("websiteAdResult");
-    result.textContent = "Saving advertisement...";
+      const result = document.getElementById("websiteAdResult");
+      result.textContent = "Saving advertisement...";
 
-    const { data: { user }, error: userError } =
-      await ventoraSupabase.auth.getUser();
+      const { data: { user }, error: userError } =
+        await ventoraSupabase.auth.getUser();
 
-    if (userError || !user) {
-      result.textContent = "Please sign in as an administrator.";
-      return;
-    }
+      if (userError || !user) {
+        result.textContent = "Please sign in as an administrator.";
+        return;
+      }
 
-    const { error } = await ventoraSupabase
-      .from("ventora_website_ads")
-      .insert({
-        title: document.getElementById("websiteAdTitle").value.trim(),
-        image_url: document.getElementById("websiteAdImage").value.trim(),
-        destination_url: document.getElementById("websiteAdLink").value.trim() || null
-      });
+      const { error } = await ventoraSupabase
+        .from("ventora_website_ads")
+        .insert({
+          title: document.getElementById("websiteAdTitle").value.trim(),
+          image_url: document.getElementById("websiteAdImage").value.trim(),
+          destination_url: document.getElementById("websiteAdLink").value.trim() || null
+        });
 
-    if (error) {
-      result.textContent = "Could not save advertisement: " + error.message;
-      return;
-    }
+      if (error) {
+        result.textContent = "Could not save advertisement: " + error.message;
+        return;
+      }
 
-    result.textContent = "Advertisement saved. It is inactive until an administrator activates it.";
-    websiteAdForm.reset();
-    loadAdminWebsiteAds();
-  });
-}  
+      result.textContent = "Advertisement saved. It is inactive until an administrator activates it.";
+      websiteAdForm.reset();
+      loadAdminWebsiteAds();
+    });
+  }
+});
+    
+  
+  
 const jobAdvertisementForm = document.getElementById("jobAdvertisementForm");
 if (jobAdvertisementForm) {
   jobAdvertisementForm.addEventListener("submit", async function(event) {
