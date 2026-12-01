@@ -2533,7 +2533,62 @@ document.getElementById("toggleAccountPassword").addEventListener("click", funct
           Your fashion promotion information will appear here.
         </div>
 
-        <p>Promotion payment and purchase options will be added when VENTORA payment setup is ready.</p>
+        <h4>Request Business Listing Promotion</h4>
+
+<p>
+  Business Listing Promotion costs GH₵100 for 30 days.
+  Your promotion will be activated after payment is verified.
+</p>
+
+<p>
+  Pay GH₵100 using MTN MoMo to:
+  <strong>+233 59 557 4360</strong>
+  <br>
+  Account name: <strong>AGNES DWOMOH</strong>
+</p>
+<p><strong>Bank Transfer – Standard Chartered</strong></p>
+
+<p>
+  Bank: Standard Chartered Bank Ghana Limited<br>
+  Country: Ghana<br>
+  City: Accra<br>
+  Account name: <strong>AGNES DWOMOH</strong><br>
+  Account number: <strong>0150511603100</strong><br>
+  SWIFT/BIC: <strong>SCBLGHACXXX</strong>
+</p>
+<form id="businessPromotionPaymentForm">
+  <p>
+    <input
+      id="promotionBusinessName"
+      type="text"
+      placeholder="Your business listing name"
+      required
+      style="width:100%;padding:12px;box-sizing:border-box;">
+  </p>
+
+  <p>
+    <select
+      id="promotionPaymentMethod"
+      required
+      style="width:100%;padding:12px;box-sizing:border-box;">
+      <option value="">Select payment method</option>
+      <option value="MTN MoMo">MTN MoMo</option>
+      <option value="Bank Transfer">Standard Chartered Bank Transfer</option>
+    </select>
+  </p>
+
+  <p>
+    <input
+      id="promotionTransactionReference"
+      type="text"
+      placeholder="Payment transaction reference"
+      required
+      style="width:100%;padding:12px;box-sizing:border-box;">
+  </p>
+
+  <button type="submit">Submit Payment Reference</button>
+  <p id="promotionPaymentMessage"></p>
+</form>
       </div>
 
     </div>
