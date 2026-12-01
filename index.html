@@ -3387,7 +3387,51 @@ document.getElementById("settingsChangePasswordButton").addEventListener("click"
 document.getElementById("subscriptionPromotionsButton").addEventListener("click", function() {
   alert("Subscription / Promotions button is working.");
 });
- 
+document.getElementById("businessPromotionPaymentForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("promotionPaymentMessage");
+  const submitButton = this.querySelector('button[type="submit"]');
+
+  const businessName = document.getElementById("promotionBusinessName").value.trim();
+  const paymentMethod = document.getElementById("promotionPaymentMethod").value;
+  const transactionReference = document.getElementById("promotionTransactionReference").value.trim();
+
+  const { data: { user }, error: userError } = await ventoraSupabase.auth.getUser();
+
+  if (userError || !user) {
+    message.textContent = "Please sign in before submitting your promotion payment.";
+    return;
+  }
+
+  submitButton.disabled = true;
+  message.textContent = "Submitting your payment reference...";
+
+  const { error } = await ventoraSupabase
+    .from("ventora_promotion_payments")
+    .insert({
+      user_id: user.id,
+      promotion_type: "Business Listing Promotion",
+      listing_name: businessName,
+      amount: 100,
+      currency: "GHS",
+      duration_days: 30,
+      payment_method: paymentMethod,
+      transaction_reference: transactionReference
+    });
+
+  submitButton.disabled = false;
+
+  if (error) {
+    message.textContent = "Payment reference could not be submitted. Please try again.";
+    console.error(error);
+    return;
+  }
+
+  message.textContent = "Payment reference submitted. Your promotion will be activated after payment verification.";
+
+  this.reset();
+}); 
 </script>
 
 
