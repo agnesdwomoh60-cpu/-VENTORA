@@ -2557,19 +2557,31 @@ document.getElementById("toggleAccountPassword").addEventListener("click", funct
   SWIFT/BIC: <strong>SCBLGHACXXX</strong>
 </p>
 <form id="businessPromotionPaymentForm">
+
   <p>
-    <input
-      id="promotionBusinessName"
-      type="text"
-      placeholder="Your business listing name"
+    <select id="promotionServiceType" required
+      style="width:100%;padding:12px;box-sizing:border-box;">
+      <option value="">Select a promotion service</option>
+      <option value="Business Listing Promotion">Business Listing Promotion</option>
+      <option value="Sponsored Job Advertisement">Sponsored Job Advertisement</option>
+      <option value="African Fashion Promotion">African Fashion Promotion</option>
+      <option value="Website Advertising">Website Advertising</option>
+    </select>
+  </p>
+
+  <p id="promotionPriceDisplay">
+    Select a service to view its price.
+  </p>
+
+  <p>
+    <input id="promotionBusinessName" type="text"
+      placeholder="Enter listing or advertisement name"
       required
       style="width:100%;padding:12px;box-sizing:border-box;">
   </p>
 
   <p>
-    <select
-      id="promotionPaymentMethod"
-      required
+    <select id="promotionPaymentMethod" required
       style="width:100%;padding:12px;box-sizing:border-box;">
       <option value="">Select payment method</option>
       <option value="MTN MoMo">MTN MoMo</option>
@@ -2578,9 +2590,7 @@ document.getElementById("toggleAccountPassword").addEventListener("click", funct
   </p>
 
   <p>
-    <input
-      id="promotionTransactionReference"
-      type="text"
+    <input id="promotionTransactionReference" type="text"
       placeholder="Payment transaction reference"
       required
       style="width:100%;padding:12px;box-sizing:border-box;">
@@ -2588,6 +2598,7 @@ document.getElementById("toggleAccountPassword").addEventListener("click", funct
 
   <button type="submit">Submit Payment Reference</button>
   <p id="promotionPaymentMessage"></p>
+
 </form>
       </div>
 
@@ -3387,20 +3398,55 @@ document.getElementById("settingsChangePasswordButton").addEventListener("click"
 document.getElementById("subscriptionPromotionsButton").addEventListener("click", function() {
   alert("Subscription / Promotions button is working.");
 });
+
+const promotionPrices = {
+  "Business Listing Promotion": 100,
+  "Sponsored Job Advertisement": 150,
+  "African Fashion Promotion": 80,
+  "Website Advertising": 200
+};
+
+const promotionExchangeRate = 11.90;
+
+document.getElementById("promotionServiceType").addEventListener("change", function() {
+  const selectedService = this.value;
+  const priceDisplay = document.getElementById("promotionPriceDisplay");
+
+  if (!selectedService) {
+    priceDisplay.textContent = "Select a service to view its price.";
+    return;
+  }
+
+  const priceGHS = promotionPrices[selectedService];
+  const priceUSD = (priceGHS / promotionExchangeRate).toFixed(2);
+
+  priceDisplay.textContent =
+    "Price: GH₵" + priceGHS +
+    " (approximately US$" + priceUSD + ") for 30 days.";
+});
+
 document.getElementById("businessPromotionPaymentForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
   const message = document.getElementById("promotionPaymentMessage");
   const submitButton = this.querySelector('button[type="submit"]');
 
+  const selectedService = document.getElementById("promotionServiceType").value;
   const businessName = document.getElementById("promotionBusinessName").value.trim();
   const paymentMethod = document.getElementById("promotionPaymentMethod").value;
   const transactionReference = document.getElementById("promotionTransactionReference").value.trim();
 
+  const amount = promotionPrices[selectedService];
+
+  if (!amount) {
+    message.textContent = "Please select a valid promotion service.";
+    return;
+  }
+
   const { data: { user }, error: userError } = await ventoraSupabase.auth.getUser();
 
   if (userError || !user) {
-    message.textContent = "Please sign in before submitting your promotion payment.";
+    message.textContent = "Please sign in before submitting your payment reference.";
     return;
   }
 
@@ -3411,9 +3457,9 @@ document.getElementById("businessPromotionPaymentForm").addEventListener("submit
     .from("ventora_promotion_payments")
     .insert({
       user_id: user.id,
-      promotion_type: "Business Listing Promotion",
+      promotion_type: selectedService,
       listing_name: businessName,
-      amount: 100,
+      amount: amount,
       currency: "GHS",
       duration_days: 30,
       payment_method: paymentMethod,
@@ -3431,7 +3477,10 @@ document.getElementById("businessPromotionPaymentForm").addEventListener("submit
   message.textContent = "Payment reference submitted. Your promotion will be activated after payment verification.";
 
   this.reset();
-}); 
+  document.getElementById("promotionPriceDisplay").textContent =
+    "Select a service to view its price.";
+});
+ 
 </script>
 
 
