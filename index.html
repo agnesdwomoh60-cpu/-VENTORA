@@ -2006,6 +2006,111 @@ sponsoredButton.addEventListener("click", async () => {
 row.appendChild(sponsoredButton);
     box.appendChild(row);
   });
+}
+ async function loadAdminPromotionPayments() {
+  const box = document.getElementById("adminPromotionPayments");
+
+  if (!box) return;
+
+  box.textContent = "Loading promotion payments...";
+
+  const { data, error } = await ventoraSupabase
+    .from("ventora_promotion_payments")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "Could not load payments: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.textContent = "No promotion payments submitted yet.";
+    return;
+  }
+
+  box.innerHTML = "";
+
+  data.forEach(item => {
+    const row = document.createElement("div");
+    row.style.border = "1px solid #ccc";
+    row.style.padding = "15px";
+    row.style.marginBottom = "12px";
+    row.style.borderRadius = "8px";
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      "Service: " + item.promotion_type +
+      " | Listing: " + item.listing_name +
+      " | Amount: " + item.currency + " " + item.amount +
+      " | Method: " + (item.payment_method || "Not specified") +
+      " | Reference: " + item.transaction_reference +
+      " | Duration: " + item.duration_days + " days" +
+      " | Status: " + item.status;
+
+    row.appendChild(details);
+
+    if (item.status === "pending") {
+      const verifyButton = document.createElement("button");
+      verifyButton.type = "button";
+      verifyButton.textContent = "Verify Payment";
+
+      verifyButton.addEventListener("click", async () => {
+        const confirmed = confirm(
+          "Have you confirmed that this payment has arrived?"
+        );
+
+        if (!confirmed) return;
+
+        const { error } = await ventoraSupabase
+          .from("ventora_promotion_payments")
+          .update({ status: "verified" })
+          .eq("id", item.id)
+          .eq("status", "pending");
+
+        if (error) {
+          alert("Could not verify payment: " + error.message);
+          return;
+        }
+
+        alert("Payment marked as verified.");
+        loadAdminPromotionPayments();
+      });
+
+      row.appendChild(verifyButton);
+
+      const rejectButton = document.createElement("button");
+      rejectButton.type = "button";
+      rejectButton.textContent = "Reject Payment";
+
+      rejectButton.addEventListener("click", async () => {
+        const confirmed = confirm(
+          "Are you sure you want to reject this payment?"
+        );
+
+        if (!confirmed) return;
+
+        const { error } = await ventoraSupabase
+          .from("ventora_promotion_payments")
+          .update({ status: "rejected" })
+          .eq("id", item.id)
+          .eq("status", "pending");
+
+        if (error) {
+          alert("Could not reject payment: " + error.message);
+          return;
+        }
+
+        alert("Payment rejected.");
+        loadAdminPromotionPayments();
+      });
+
+      row.appendChild(rejectButton);
+    }
+
+    box.appendChild(row);
+  });
 } 
   document.getElementById("signInAccount").addEventListener("click", async function () {
   const email = document.getElementById("accountEmail").value.trim();
@@ -2043,6 +2148,7 @@ document.getElementById("adminDashboard").hidden = false;
       loadAdminFashionProducts();
       loadAdminWebsiteAds();
       loadAdminJobAdvertisements();
+            loadAdminPromotionPayments();
       result.textContent = "Signed in successfully. Administrator access confirmed.";
    }
     else {
