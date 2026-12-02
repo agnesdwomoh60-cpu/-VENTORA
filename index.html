@@ -2647,10 +2647,23 @@ document.getElementById("toggleAccountPassword").addEventListener("click", funct
   <button type="submit">Add Website Advertisement</button>
 </form>
 
+
 <div id="websiteAdResult"></div>
 <div id="adminWebsiteAds">Loading website advertisements...</div>
 
-<button type="button" onclick="loadAdminWebsiteAds()">Refresh Website Advertisements</button>
+<button type="button" onclick="loadAdminWebsiteAds()">
+  Refresh Website Advertisements
+</button>
+
+<h3>Manage Promotion Payments</h3>
+
+<div id="adminPromotionPayments">
+  Loading promotion payments...
+</div>
+
+<button type="button" onclick="loadAdminPromotionPayments()">
+  Refresh Promotion Payments
+</button>
 </section>
   
 <section id="employerDashboard" hidden>
